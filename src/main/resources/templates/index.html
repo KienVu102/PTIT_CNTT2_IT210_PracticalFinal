@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Ví Căn Tin</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            background-color: #2c3e50;
+            color: white;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: block;
+        }
+
+        .main-content section {
+            background: white;
+            border: 1px solid #ddd;
+            margin-bottom: 20px;
+            padding: 20px;
+        }
+
+        /* Dashboard */
+        .dashboard h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card {
+            background-color: #3498db;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .stat-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-info p {
+            font-size: 0.9rem;
+        }
+
+        /* Transfer Section */
+        .transfer-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+        }
+
+        .transfer-form {
+            display: block;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 3px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-secondary {
+            background-color: #ecf0f1;
+            color: #2c3e50;
+            border: 1px solid #bdc3c7;
+        }
+
+        .btn-secondary:hover {
+            background-color: #bdc3c7;
+        }
+
+        /* History Section */
+        .history-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 0.9rem;
+        }
+
+        .transactions-list {
+            margin-bottom: 20px;
+        }
+
+        .transaction-item {
+            background: #f9f9f9;
+            padding: 10px;
+            margin-bottom: 5px;
+            border: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-amount {
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        
+        .transaction-amount-positive {
+            color: #27ae60;
+        }
+        
+        .transaction-amount-negative {
+            color: #e74c3c;
+        }
+
+        .transaction-date {
+            color: #7f8c8d;
+            font-size: 0.8rem;
+        }
+
+        .transaction-wallet {
+            background: #3498db;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.8rem;
+        }
+
+        /* Wallets Section */
+        .wallets-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+        }
+
+        .wallets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .wallet-card {
+            background-color: #34495e;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .wallet-id {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .wallet-balance {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .wallet-status {
+            background-color: #2c3e50;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.8rem;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 5px 10px;
+            border: 1px solid #3498db;
+            background: white;
+            color: #3498db;
+            cursor: pointer;
+        }
+
+        .pagination button:hover,
+        .pagination button.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            max-width: 300px;
+            z-index: 1000;
+            display: none;
+        }
+
+        .notification.show {
+            display: block;
+        }
+
+        .notification-content {
+            background: white;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-left: 4px solid #27ae60;
+        }
+
+        .notification.error .notification-content {
+            border-left-color: #e74c3c;
+        }
+
+        .notification-content i {
+            color: #27ae60;
+            margin-right: 10px;
+        }
+
+        .notification.error .notification-content i {
+            color: #e74c3c;
+        }
+
+        .close-btn {
+            float: right;
+            background: none;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .loading i {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-controls {
+                flex-direction: column;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .wallets-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-wallet"></i> Hệ Thống Ví Căn Tin</h1>
+            <p>Quản lý ví tiền và giao dịch học sinh</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Dashboard -->
+            <section class="dashboard">
+                <h2><i class="fas fa-chart-line"></i> Tổng Quan</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalWallets">0</h3>
+                            <p>Tổng số ví</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalBalance">0 VNĐ</h3>
+                            <p>Tổng số dư</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalTransactions">0</h3>
+                            <p>Tổng giao dịch</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Transfer Money -->
+            <section class="transfer-section">
+                <h2><i class="fas fa-exchange-alt"></i> Chuyển Tiền</h2>
+                <form id="transferForm" class="transfer-form" th:action="@{/api/wallet/transfer}" method="post">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fromWalletId">Ví nguồn:</label>
+                            <select id="fromWalletId" name="fromWalletId" required>
+                                <option value="">Chọn ví nguồn</option>
+                                <option th:each="wallet : ${wallets}" 
+                                        th:value="${wallet.id}" 
+                                        th:text="'Ví #' + ${wallet.id} + ' - ' + ${#numbers.formatDecimal(wallet.balance, 0, 0)} + ' VNĐ'">
+                                </option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="toWalletId">Ví đích:</label>
+                            <select id="toWalletId" name="toWalletId" required>
+                                <option value="">Chọn ví đích</option>
+                                <option th:each="wallet : ${wallets}" 
+                                        th:value="${wallet.id}" 
+                                        th:text="'Ví #' + ${wallet.id} + ' - ' + ${#numbers.formatDecimal(wallet.balance, 0, 0)} + ' VNĐ'">
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="amount">Số tiền (VNĐ):</label>
+                        <input type="text" id="amount" name="amount" required 
+                               placeholder="Nhập số tiền (ví dụ: 50000)" onkeyup="formatAmount(this)">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Chuyển Tiền
+                    </button>
+                </form>
+            </section>
+
+            <!-- Transaction History -->
+            <section class="history-section">
+                <h2><i class="fas fa-history"></i> Lịch Sử Giao Dịch</h2>
+                
+                <div class="filter-controls">
+                    <div class="filter-group">
+                        <label for="walletFilter">Lọc theo ví:</label>
+                        <select id="walletFilter">
+                            <option value="">Tất cả ví</option>
+                            <option th:each="wallet : ${wallets}" 
+                                    th:value="${wallet.id}" 
+                                    th:text="'Ví #' + ${wallet.id}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="amountFilter">Số tiền >:</label>
+                        <input type="number" id="amountFilter" min="0" step="1000" placeholder="0">
+                    </div>
+                    <button onclick="loadTransactions()" class="btn btn-secondary">
+                        <i class="fas fa-filter"></i> Lọc
+                    </button>
+                </div>
+
+                <div class="transactions-list" id="transactionsList">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i> Đang tải...
+                    </div>
+                </div>
+
+                <div class="pagination" id="pagination">
+                    <!-- Pagination sẽ được tạo dynamically -->
+                </div>
+            </section>
+
+            <!-- Wallet List -->
+            <section class="wallets-section">
+                <h2><i class="fas fa-wallet"></i> Danh Sách Ví</h2>
+                <div class="wallets-grid">
+                    <div th:each="wallet : ${wallets}" class="wallet-card">
+                        <div class="wallet-id" th:text="'Ví #' + ${wallet.id}">Ví #1</div>
+                        <div class="wallet-balance" th:text="${#numbers.formatDecimal(wallet.balance, 0, 0)} + ' VNĐ'">1,000,000 VNĐ</div>
+                        <div class="wallet-status">Hoạt động</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Notification -->
+        <div id="notification" class="notification">
+            <div class="notification-content">
+                <i class="fas fa-check-circle"></i>
+                <span id="notificationMessage"></span>
+                <button onclick="hideNotification()" class="close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentPage = 0;
+        let pageSize = 10;
+        let currentWalletId = null;
+        let currentMinAmount = null;
+
+        // Format amount input
+        function formatAmount(input) {
+            let value = input.value.replace(/[^\d]/g, ''); // Remove non-digits
+            if (value) {
+                value = new Intl.NumberFormat('vi-VN').format(value);
+            }
+            input.value = value;
+        }
+
+        // Parse amount value to number
+        function parseAmount(value) {
+            return parseFloat(value.replace(/[^\d]/g, '')); // Remove all non-digits
+        }
+
+        // API Base URL
+        const API_BASE = '/api';
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboard();
+            loadTransactions();
+            
+            // Setup form submission
+            document.getElementById('transferForm').addEventListener('submit', handleTransfer);
+            
+            // Setup filters
+            document.getElementById('walletFilter').addEventListener('change', handleFilterChange);
+            document.getElementById('amountFilter').addEventListener('change', handleFilterChange);
+        });
+
+        // Load dashboard statistics
+        async function loadDashboard() {
+            try {
+                console.log('Loading dashboard...');
+                const wallets = await fetchWallets();
+                console.log('Wallets loaded:', wallets);
+                const transactions = await fetchAllTransactions();
+                console.log('Transactions loaded:', transactions);
+                
+                updateDashboardStats(wallets, transactions);
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                // Fallback: use data from Thymeleaf
+                const walletCards = document.querySelectorAll('.wallet-card');
+                const walletCount = walletCards.length;
+                let totalBalance = 0;
+                walletCards.forEach(card => {
+                    const balanceText = card.querySelector('.wallet-balance').textContent;
+                    const balance = parseFloat(balanceText.replace(/[^\d]/g, ''));
+                    totalBalance += balance;
+                });
+                
+                document.getElementById('totalWallets').textContent = walletCount;
+                document.getElementById('totalBalance').textContent = formatCurrency(totalBalance);
+                document.getElementById('totalTransactions').textContent = '0';
+            }
+        }
+
+        // Update dashboard statistics
+        function updateDashboardStats(wallets, transactions) {
+            const totalWallets = wallets.length;
+            const totalBalance = wallets.reduce((sum, wallet) => sum + wallet.balance, 0);
+            const totalTransactions = transactions.length;
+            
+            document.getElementById('totalWallets').textContent = totalWallets;
+            document.getElementById('totalBalance').textContent = formatCurrency(totalBalance);
+            document.getElementById('totalTransactions').textContent = totalTransactions;
+        }
+
+        // Fetch wallets from API
+        async function fetchWallets() {
+            const response = await fetch(`${API_BASE}/wallets`);
+            if (!response.ok) throw new Error('Failed to fetch wallets');
+            const result = await response.json();
+            return result.wallets;
+        }
+
+        // Fetch all transactions
+        async function fetchAllTransactions() {
+            try {
+                console.log('Fetching all transactions...');
+                const response = await fetch(`${API_BASE}/transactions/all`);
+                console.log('Response status:', response.status);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Response error:', errorText);
+                    throw new Error(`Failed to fetch transactions: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                console.log('Transactions API result:', result);
+                return result.transactions || [];
+            } catch (error) {
+                console.error('Error in fetchAllTransactions:', error);
+                return []; // Return empty array as fallback
+            }
+        }
+
+        // Load transactions
+        async function loadTransactions(page = 0) {
+            try {
+                console.log('Loading transactions page:', page);
+                const walletId = document.getElementById('walletFilter').value;
+                const minAmount = document.getElementById('amountFilter').value;
+                
+                let transactions;
+                let totalPages = 1;
+                
+                if (walletId) {
+                    const result = await fetchTransactionsByWallet(walletId, page);
+                    transactions = result.content;
+                    totalPages = result.totalPages;
+                } else if (minAmount) {
+                    transactions = await fetchTransactionsByAmount(minAmount);
+                } else {
+                    transactions = await fetchAllTransactions();
+                }
+                
+                console.log('Displaying transactions:', transactions);
+                displayTransactions(transactions);
+                updatePagination(page, totalPages);
+            } catch (error) {
+                console.error('Error loading transactions:', error);
+                document.getElementById('transactionsList').innerHTML = 
+                    '<div class="loading">Không có giao dịch nào hoặc lỗi tải dữ liệu</div>';
+            }
+        }
+
+        // Fetch transactions by wallet
+        async function fetchTransactionsByWallet(walletId, page = 0) {
+            const response = await fetch(`${API_BASE}/transactions/wallet/${walletId}?page=${page}&size=${pageSize}`);
+            if (!response.ok) throw new Error('Failed to fetch transactions');
+            return await response.json();
+        }
+
+        // Fetch transactions by amount
+        async function fetchTransactionsByAmount(minAmount) {
+            const response = await fetch(`${API_BASE}/transactions/amount-greater?minAmount=${minAmount}`);
+            if (!response.ok) throw new Error('Failed to fetch transactions');
+            const result = await response.json();
+            return result.transactions;
+        }
+
+        // Display transactions
+        function displayTransactions(transactions) {
+            const container = document.getElementById('transactionsList');
+            
+            if (transactions.length === 0) {
+                container.innerHTML = '<div class="loading">Không có giao dịch nào</div>';
+                return;
+            }
+            
+            container.innerHTML = transactions.map(transaction => {
+                const isNegative = transaction.amount < 0;
+                const amountClass = isNegative ? 'transaction-amount-negative' : 'transaction-amount-positive';
+                const amountText = isNegative ? 
+                    `-${formatCurrency(Math.abs(transaction.amount))}` : 
+                    `+${formatCurrency(transaction.amount)}`;
+                const icon = isNegative ? 'fa-arrow-up' : 'fa-arrow-down';
+                
+                return `
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-amount ${amountClass}">
+                                <i class="fas ${icon}"></i> ${amountText}
+                            </div>
+                            <div class="transaction-date">${formatDate(transaction.created_at)}</div>
+                        </div>
+                        <div class="transaction-wallet">Ví #${transaction.walletId}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Update pagination
+        function updatePagination(page, totalPages) {
+            const container = document.getElementById('pagination');
+            
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+            
+            let paginationHTML = '';
+            
+            // Previous button
+            paginationHTML += `
+                <button onclick="loadTransactions(${page - 1})" ${page === 0 ? 'disabled' : ''}>
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            `;
+            
+            // Page numbers
+            for (let i = 0; i < totalPages; i++) {
+                paginationHTML += `
+                    <button onclick="loadTransactions(${i})" class="${i === page ? 'active' : ''}">
+                        ${i + 1}
+                    </button>
+                `;
+            }
+            
+            // Next button
+            paginationHTML += `
+                <button onclick="loadTransactions(${page + 1})" ${page === totalPages - 1 ? 'disabled' : ''}>
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            `;
+            
+            container.innerHTML = paginationHTML;
+        }
+
+        // Handle transfer form submission
+        async function handleTransfer(event) {
+            event.preventDefault();
+            
+            const fromWalletId = document.getElementById('fromWalletId').value;
+            const toWalletId = document.getElementById('toWalletId').value;
+            const amountValue = document.getElementById('amount').value;
+            const amount = parseAmount(amountValue);
+            
+            // Validation
+            if (!fromWalletId || !toWalletId || !amountValue) {
+                showNotification('Vui lòng điền đầy đủ thông tin', 'error');
+                return;
+            }
+            
+            if (fromWalletId === toWalletId) {
+                showNotification('Ví nguồn và ví đích không được trùng nhau', 'error');
+                return;
+            }
+            
+            if (isNaN(amount) || amount <= 0) {
+                showNotification('Số tiền phải là số và lớn hơn 0', 'error');
+                return;
+            }
+            
+            if (amount < 1000) {
+                showNotification('Số tiền tối thiểu là 1,000 VNĐ', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/wallet/transfer`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        fromWalletId: parseInt(fromWalletId),
+                        toWalletId: parseInt(toWalletId),
+                        amount: amount
+                    })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Transfer failed');
+                }
+                
+                const result = await response.json();
+                showNotification('Chuyển tiền thành công!', 'success');
+                
+                // Reset form
+                document.getElementById('transferForm').reset();
+                
+                // Reload data
+                location.reload(); // Reload page to update wallet balances
+                
+            } catch (error) {
+                console.error('Transfer error:', error);
+                showNotification(error.message || 'Lỗi chuyển tiền', 'error');
+            }
+        }
+
+        // Handle filter changes
+        function handleFilterChange() {
+            currentPage = 0;
+            loadTransactions();
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const messageElement = document.getElementById('notificationMessage');
+            const iconElement = notification.querySelector('i');
+            
+            messageElement.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            // Update icon
+            if (type === 'error') {
+                iconElement.className = 'fas fa-exclamation-circle';
+            } else {
+                iconElement.className = 'fas fa-check-circle';
+            }
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                hideNotification();
+            }, 5000);
+        }
+
+        // Hide notification
+        function hideNotification() {
+            const notification = document.getElementById('notification');
+            notification.classList.remove('show');
+        }
+
+        // Format currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', {
+                style: 'currency',
+                currency: 'VND'
+            }).format(amount);
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return new Intl.DateTimeFormat('vi-VN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            }).format(date);
+        }
+    </script>
+</body>
+</html>
