@@ -53,7 +53,6 @@ public class Wallet {
         this.transactionHistories = transactionHistories;
     }
     
-    // Business methods
     public void addTransactionHistory(TransactionHistory transaction) {
         transactionHistories.add(transaction);
         transaction.setWallet(this);

@@ -29,13 +29,11 @@ public class WalletService {
             throw new RuntimeException("Số dư ví nguồn không đủ");
         }
         
-        // Trừ tiền từ ví nguồn
         fromWallet.setBalance(fromWallet.getBalance().subtract(amount));
         walletRepository.save(fromWallet);
         
-        // Tạo giao dịch cho ví nguồn (tiền ra)
         TransactionHistory fromTransaction = new TransactionHistory();
-        fromTransaction.setAmount(amount.negate()); // Số âm để biểu thị tiền ra
+        fromTransaction.setAmount(amount.negate());
         fromTransaction.setWallet(fromWallet);
         transactionHistoryRepository.save(fromTransaction);
 
@@ -46,13 +44,11 @@ public class WalletService {
         Wallet toWallet = walletRepository.findById(toWalletId)
                 .orElseThrow(() -> new RuntimeException("Ví đích không tồn tại"));
         
-        // Cộng tiền vào ví đích
         toWallet.setBalance(toWallet.getBalance().add(amount));
         walletRepository.save(toWallet);
         
-        // Tạo giao dịch cho ví đích (tiền vào)
         TransactionHistory toTransaction = new TransactionHistory();
-        toTransaction.setAmount(amount); // Số dương để biểu thị tiền vào
+        toTransaction.setAmount(amount);
         toTransaction.setWallet(toWallet);
         transactionHistoryRepository.save(toTransaction);
     }
